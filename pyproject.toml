@@ -20,6 +20,7 @@ dependencies = [
   "opencv-python-headless>=4.9",
   "pillow>=10.3",
   "pytesseract>=0.3.10",
+  "onnxruntime>=1.17",
   "cryptography>=42",
   "fastapi>=0.110",
   "uvicorn>=0.29",
@@ -42,7 +43,7 @@ idcard-ocr = "idcard_ocr.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-idcard_ocr = ["layouts/*.json", "py.typed"]
+idcard_ocr = ["layouts/*.json", "py.typed", "real/*.png", "real/*.onnx"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

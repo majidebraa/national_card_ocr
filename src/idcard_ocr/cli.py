@@ -43,6 +43,25 @@ def cmd_extract(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_extract_card(args: argparse.Namespace) -> int:
+    from dataclasses import asdict
+
+    import cv2
+
+    from idcard_ocr.imaging.decode import decode_image
+    from idcard_ocr.real.extract import Extractor
+
+    settings = Settings.from_env()
+    image = decode_image(Path(args.image).read_bytes(), max_pixels=settings.max_pixels)
+    result = Extractor().extract(image)
+    if args.photo_out and result.photo is not None:
+        cv2.imwrite(args.photo_out, result.photo)
+    data = asdict(result)
+    del data["photo"]
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+    return 0 if result.is_national_card else 2
+
+
 def cmd_synth(args: argparse.Namespace) -> int:
     from idcard_ocr.synth.dataset import generate_dataset
 
@@ -167,6 +186,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version-hint", dest="version", help="card version, e.g. old or new")
     p.add_argument("--store", action="store_true", help="retain the encrypted image")
     p.set_defaults(func=cmd_extract)
+
+    p = sub.add_parser("extract-card", help="real smart-card front: verify, read, crop portrait")
+    p.add_argument("image")
+    p.add_argument("--photo-out", help="save the portrait crop to this file")
+    p.set_defaults(func=cmd_extract_card)
 
     p = sub.add_parser("synth", help="generate a synthetic labelled dataset")
     p.add_argument("--out", required=True)
